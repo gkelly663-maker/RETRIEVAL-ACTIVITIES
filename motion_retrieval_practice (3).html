@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Motion — Retrieval Practice | CCEA Double Award Science</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+
+:root {
+  --bg: #f4f6fb;
+  --surface: #ffffff;
+  --card: #ffffff;
+  --border: #d6daea;
+  --text: #1a1f3a;
+  --muted: #5a6080;
+  --correct: #1a8f5f;
+  --wrong: #c0392b;
+  --correct-bg: rgba(26,143,95,0.09);
+  --wrong-bg: rgba(192,57,43,0.09);
+
+  /* Tier colours */
+  --t1: #2563eb;   /* Foundation – blue */
+  --t1-bg: rgba(37,99,235,0.07);
+  --t2: #b45309;   /* Higher C/C* – amber */
+  --t2-bg: rgba(180,83,9,0.07);
+  --t3: #7c3aed;   /* Higher B/A – violet */
+  --t3-bg: rgba(124,58,237,0.07);
+  --t4: #b91c1c;   /* A* – red */
+  --t4-bg: rgba(185,28,28,0.07);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Space Grotesk',sans-serif;
+  font-size:16px;
+  min-height:100vh;
+  padding:0 0 80px;
+}
+
+/* ── STICKY HEADER ── */
+header{
+  background:var(--surface);
+  border-bottom:2px solid var(--border);
+  padding:18px 32px;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  position:sticky;top:0;z-index:20;
+  flex-wrap:wrap;
+  box-shadow:0 2px 8px rgba(0,0,0,0.07);
+}
+.hdr-badge{
+  font-family:'Space Mono',monospace;
+  font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--t1);background:rgba(37,99,235,.10);
+  padding:3px 8px;border-radius:3px;
+  font-weight:700;
+}
+header h1{font-size:1.2rem;font-weight:700;color:var(--text)}
+.score-pill{
+  margin-left:auto;
+  font-family:'Space Mono',monospace;font-size:.82rem;
+  color:var(--correct);background:rgba(26,143,95,.10);
+  padding:5px 14px;border-radius:20px;
+  border:1px solid rgba(26,143,95,.30);
+  white-space:nowrap;font-weight:700;
+}
+
+/* ── INTRO ── */
+.intro{max-width:800px;margin:32px auto 0;padding:0 24px}
+.intro p{color:var(--muted);font-size:.97rem;line-height:1.7}
+
+/* ── TIER BANNER ── */
+.tier-banner{
+  max-width:800px;margin:44px auto 0;padding:0 24px;
+}
+.tier-bar{
+  display:flex;align-items:center;gap:14px;
+  padding:16px 20px;border-radius:10px;
+  border-left:5px solid var(--tc);
+  background:var(--tb);
+  margin-bottom:6px;
+  box-shadow:0 1px 4px rgba(0,0,0,0.06);
+}
+.tier-icon{font-size:1.4rem}
+.tier-info{}
+.tier-name{font-size:.82rem;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--tc)}
+.tier-desc{font-size:.87rem;color:var(--muted);margin-top:3px}
+
+/* ── SECTION ── */
+.section{max-width:800px;margin:28px auto 0;padding:0 24px}
+.section-header{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.section-num{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;font-weight:700}
+.section-title{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.section-line{flex:1;height:1px;background:var(--border)}
+
+/* ── CARD ── */
+.card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:10px;padding:22px 24px;margin-bottom:12px;
+  transition:border-color .2s,background .2s;
+  box-shadow:0 1px 4px rgba(0,0,0,0.06);
+}
+.card.answered-correct{border-color:var(--correct);background:var(--correct-bg)}
+.card.answered-wrong{border-color:var(--wrong);background:var(--wrong-bg)}
+
+.q-num{
+  font-family:'Space Mono',monospace;font-size:10px;
+  color:var(--muted);margin-bottom:7px;letter-spacing:.05em;font-weight:700;
+}
+.q-text{font-size:1rem;line-height:1.65;margin-bottom:14px;color:var(--text);font-weight:500}
+.q-marks{
+  font-family:'Space Mono',monospace;font-size:10px;
+  color:var(--muted);margin-left:5px;font-weight:400;
+}
+
+/* ── INPUTS ── */
+.answer-input{
+  width:100%;background:#f8f9fd;
+  border:1.5px solid var(--border);border-radius:7px;
+  padding:10px 14px;color:var(--text);
+  font-family:'Space Grotesk',sans-serif;font-size:.97rem;
+  outline:none;transition:border-color .2s;resize:vertical;
+}
+.answer-input:focus{border-color:#2563eb}
+
+/* ── MCQ ── */
+.options{display:grid;gap:8px}
+.option-btn{
+  background:#f8f9fd;border:1.5px solid var(--border);
+  border-radius:7px;padding:11px 14px;
+  color:var(--text);font-family:'Space Grotesk',sans-serif;
+  font-size:.95rem;font-weight:500;text-align:left;cursor:pointer;
+  transition:all .15s;display:flex;align-items:center;gap:10px;
+}
+.option-btn:hover:not(:disabled){border-color:#2563eb;background:rgba(37,99,235,.06)}
+.option-btn.correct{border-color:var(--correct);background:var(--correct-bg);color:var(--correct);font-weight:700}
+.option-btn.wrong{border-color:var(--wrong);background:var(--wrong-bg);color:var(--wrong);font-weight:700}
+.option-btn:disabled{cursor:default}
+.opt-letter{font-family:'Space Mono',monospace;font-size:10px;color:#2563eb;min-width:14px;font-weight:700}
+
+/* ── FILL BLANK ── */
+.fill-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:.97rem;line-height:2.4;font-weight:500}
+.blank{
+  display:inline-block;background:#f8f9fd;
+  border:1.5px solid var(--border);border-radius:5px;
+  padding:4px 10px;min-width:88px;text-align:center;
+  color:var(--text);font-family:'Space Grotesk',sans-serif;
+  font-size:.93rem;outline:none;transition:border-color .2s;font-weight:600;
+}
+.blank:focus{border-color:#2563eb}
+.blank.correct{border-color:var(--correct);color:var(--correct);background:var(--correct-bg)}
+.blank.wrong{border-color:var(--wrong);color:var(--wrong);background:var(--wrong-bg)}
+
+/* ── CHECK BTN ── */
+.check-btn{
+  margin-top:12px;
+  background:rgba(37,99,235,.10);border:1.5px solid rgba(37,99,235,.35);
+  border-radius:7px;color:#1d4ed8;
+  font-family:'Space Grotesk',sans-serif;font-size:.88rem;font-weight:700;
+  padding:8px 20px;cursor:pointer;transition:all .15s;letter-spacing:.03em;
+}
+.check-btn:hover{background:rgba(37,99,235,.18)}
+.check-btn:disabled{opacity:.35;cursor:default}
+
+/* ── FEEDBACK ── */
+.feedback{
+  display:none;margin-top:12px;font-size:.9rem;line-height:1.65;font-weight:500;
+  padding:11px 15px;border-radius:7px;
+  border-left:4px solid var(--correct);
+  background:var(--correct-bg);color:var(--correct);
+}
+.feedback.show{display:block}
+.feedback.wrong{border-color:var(--wrong);background:var(--wrong-bg);color:var(--wrong)}
+
+/* ── FORMULA STRIP ── */
+.formula-strip{
+  background:#eef1fa;border:1.5px solid var(--border);
+  border-radius:9px;padding:14px 18px;margin-bottom:16px;
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+}
+.formula{
+  font-family:'Space Mono',monospace;font-size:.82rem;
+  color:#1d4ed8;background:rgba(37,99,235,.10);
+  padding:5px 11px;border-radius:4px;font-weight:700;
+}
+.formula-label{font-size:.8rem;color:var(--muted);font-weight:600}
+
+/* ── TIER PROGRESS TABLE ── */
+.tier-progress{
+  max-width:800px;margin:48px auto 0;padding:0 24px;
+}
+.tp-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px}
+.tp-cell{
+  background:var(--card);border:1.5px solid var(--border);
+  border-radius:9px;padding:14px 16px;text-align:center;
+  box-shadow:0 1px 4px rgba(0,0,0,0.05);
+}
+.tp-label{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px}
+.tp-score{font-family:'Space Mono',monospace;font-size:1.4rem;font-weight:700}
+.tp-bar-wrap{height:7px;background:var(--border);border-radius:3px;margin-top:8px;overflow:hidden}
+.tp-bar{height:100%;border-radius:3px;transition:width .5s ease}
+
+/* ── FINISH ── */
+.finish-section{max-width:800px;margin:52px auto 0;padding:0 24px;text-align:center}
+.finish-btn{
+  background:#2563eb;color:#fff;border:none;border-radius:8px;
+  padding:13px 40px;font-family:'Space Grotesk',sans-serif;
+  font-size:1.05rem;font-weight:700;cursor:pointer;transition:opacity .15s;
+  box-shadow:0 2px 8px rgba(37,99,235,.25);
+}
+.finish-btn:hover{opacity:.88}
+
+/* ── RESULTS ── */
+#results-panel{
+  display:none;max-width:800px;margin:40px auto 0;padding:0 24px;
+}
+.results-card{
+  background:var(--card);border:1.5px solid var(--border);
+  border-radius:12px;padding:36px 28px;text-align:center;
+  box-shadow:0 2px 12px rgba(0,0,0,0.08);
+}
+.results-score{
+  font-family:'Space Mono',monospace;font-size:3.2rem;
+  font-weight:700;color:#2563eb;line-height:1;margin-bottom:6px;
+}
+.results-label{color:var(--muted);font-size:.92rem;margin-bottom:22px;font-weight:600}
+.rag-bar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:0 auto 20px;max-width:420px}
+.rag-green{background:var(--correct)}
+.rag-red{background:var(--wrong)}
+.results-msg{color:var(--text);font-size:.97rem;line-height:1.7;font-weight:500}
+.reset-btn{
+  margin-top:22px;background:white;
+  border:1.5px solid var(--border);border-radius:7px;
+  color:var(--muted);font-family:'Space Grotesk',sans-serif;
+  font-size:.87rem;font-weight:600;padding:9px 22px;cursor:pointer;transition:all .15s;
+}
+.reset-btn:hover{border-color:#2563eb;color:#2563eb}
+
+/* TIER NAV DOTS */
+.tier-nav{
+  max-width:800px;margin:32px auto 0;padding:0 24px;
+  display:flex;gap:10px;flex-wrap:wrap;
+}
+.tnav-btn{
+  font-family:'Space Grotesk',sans-serif;font-size:.82rem;font-weight:700;
+  padding:7px 16px;border-radius:20px;border:2px solid;cursor:pointer;
+  transition:all .15s;background:white;
+}
+.tnav-btn:hover{opacity:.75}
+
+@media(max-width:600px){
+  header{padding:14px}
+  .section,.intro,.finish-section,.tier-progress,.tier-banner,.tier-nav{padding:0 12px}
+  .card{padding:14px}
+  .tp-grid{grid-template-columns:1fr 1fr}
+  .results-score{font-size:2.2rem}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ── STUDENT ID OVERLAY ── */
+#student-gate{
+  position:fixed;inset:0;z-index:100;
+  background:var(--bg);
+  display:flex;align-items:center;justify-content:center;
+  padding:24px;
+}
+.gate-card{
+  background:var(--surface);border:1.5px solid var(--border);
+  border-radius:14px;padding:40px 36px;max-width:420px;width:100%;
+  box-shadow:0 4px 24px rgba(0,0,0,0.10);text-align:center;
+}
+.gate-logo{
+  font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--t1);
+  background:rgba(37,99,235,.10);padding:4px 10px;border-radius:3px;
+  display:inline-block;margin-bottom:18px;font-weight:700;
+}
+.gate-title{font-size:1.25rem;font-weight:700;margin-bottom:6px;color:var(--text)}
+.gate-sub{font-size:.88rem;color:var(--muted);margin-bottom:28px;line-height:1.6}
+.gate-label{display:block;text-align:left;font-size:.82rem;font-weight:700;
+  color:var(--muted);margin-bottom:5px;letter-spacing:.05em;text-transform:uppercase}
+.gate-input{
+  width:100%;background:#f8f9fd;border:1.5px solid var(--border);
+  border-radius:7px;padding:11px 14px;color:var(--text);
+  font-family:'Space Grotesk',sans-serif;font-size:.97rem;
+  outline:none;transition:border-color .2s;margin-bottom:16px;
+}
+.gate-input:focus{border-color:#2563eb}
+.gate-btn{
+  width:100%;background:#2563eb;color:#fff;border:none;border-radius:8px;
+  padding:13px;font-family:'Space Grotesk',sans-serif;
+  font-size:1rem;font-weight:700;cursor:pointer;transition:opacity .15s;
+  box-shadow:0 2px 8px rgba(37,99,235,.25);margin-top:4px;
+}
+.gate-btn:hover{opacity:.88}
+.gate-err{color:var(--wrong);font-size:.85rem;margin-top:8px;display:none}
+
+/* ── SUBMITTED STATE ── */
+#submitted-banner{
+  display:none;max-width:800px;margin:40px auto 0;padding:0 24px;
+}
+.submitted-card{
+  background:#f0fdf6;border:1.5px solid var(--correct);
+  border-radius:12px;padding:28px;text-align:center;
+}
+.submitted-card h2{color:var(--correct);font-size:1.2rem;margin-bottom:8px}
+.submitted-card p{color:var(--muted);font-size:.92rem;line-height:1.6}
+
+</head>
+<body>
+
+<!-- ══ STUDENT GATE ══ -->
+<div id="student-gate">
+  <div class="gate-card">
+    <span class="gate-logo">CCEA DA Science</span>
+    <h1 class="gate-title">Motion — Retrieval Practice</h1>
+    <p class="gate-sub">Enter your details before you begin. You can only submit once, so work through all questions first.</p>
+    <label class="gate-label" for="g-name">Full Name</label>
+    <input class="gate-input" id="g-name" type="text" placeholder="e.g. Jane Smith" autocomplete="off">
+    <label class="gate-label" for="g-class">Class</label>
+    <input class="gate-input" id="g-class" type="text" placeholder="e.g. J3B" autocomplete="off">
+    <button class="gate-btn" onclick="startActivity()">Begin Activity →</button>
+    <div class="gate-err" id="gate-err">Please enter both your name and class.</div>
+  </div>
+</div>
+
+<!-- ══ HEADER ══ -->
+<header>
+  <span class="hdr-badge">CCEA DA Science</span>
+  <h1>Motion — Retrieval Practice</h1>
+  <div class="score-pill" id="live-score">0 / 40 answered</div>
+</header>
+
+<!-- ══ INTRO ══ -->
+<div class="intro">
+  <p>Questions are grouped by grade tier. Work through them in order or jump to a section using the links below. Press <strong>Check</strong> after each question to get instant feedback and see the full working. Your score updates in real time.</p>
+</div>
+
+<!-- ══ TIER NAV ══ -->
+<div class="tier-nav">
+  <button class="tnav-btn" style="color:var(--t1);border-color:var(--t1)" onclick="document.getElementById('tier1').scrollIntoView({behavior:'smooth'})">Foundation</button>
+  <button class="tnav-btn" style="color:var(--t2);border-color:var(--t2)" onclick="document.getElementById('tier2').scrollIntoView({behavior:'smooth'})">Higher C / C*</button>
+  <button class="tnav-btn" style="color:var(--t3);border-color:var(--t3)" onclick="document.getElementById('tier3').scrollIntoView({behavior:'smooth'})">Higher B / A</button>
+  <button class="tnav-btn" style="color:var(--t4);border-color:var(--t4)" onclick="document.getElementById('tier4').scrollIntoView({behavior:'smooth'})">A* Challenge</button>
+</div>
+
+<!-- ════════════════════════════════════════
+     TIER 1 — FOUNDATION
+════════════════════════════════════════ -->
+<div id="tier1" class="tier-banner">
+  <div class="tier-bar" style="--tc:var(--t1);--tb:var(--t1-bg)">
+    <span class="tier-icon">🔵</span>
+    <div class="tier-info">
+      <div class="tier-name">Foundation Tier</div>
+      <div class="tier-desc">Key definitions, units, basic recall and simple formula substitution</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <span class="section-num" style="color:var(--t1)">F·01</span>
+    <span class="section-title">Definitions &amp; Recall</span>
+    <div class="section-line"></div>
+  </div>
+
+  <!-- F1 -->
+  <div class="card" id="card-f1">
+    <div class="q-num">F1</div>
+    <div class="q-text">Define <strong>speed</strong>. <span class="q-marks">[1]</span></div>
+    <textarea class="answer-input" id="f1-input" rows="2" placeholder="Your answer…"></textarea>
+    <button class="check-btn" onclick="checkShort('f1',['distance / time','distance divided by time','distance per unit time','distance per time','rate at which distance','how far per second','how fast'])">Check</button>
+    <div class="feedback" id="f1-fb"></div>
+  </div>
+
+  <!-- F2 -->
+  <div class="card" id="card-f2">
+    <div class="q-num">F2</div>
+    <div class="q-text">State the difference between <strong>speed</strong> and <strong>velocity</strong>. <span class="q-marks">[1]</span></div>
+    <textarea class="answer-input" id="f2-input" rows="2" placeholder="Your answer…"></textarea>
+    <button class="check-btn" onclick="checkShort('f2',['velocity has direction','velocity is a vector','speed has no direction','speed is scalar','direction'])">Check</button>
+    <div class="feedback" id="f2-fb"></div>
+  </div>
+
+  <!-- F3 -->
+  <div class="card" id="card-f3">
+    <div class="q-num">F3</div>
+    <div class="q-text">Define <strong>acceleration</strong>. <span class="q-marks">[1]</span></div>
+    <textarea class="answer-input" id="f3-input" rows="2" placeholder="Your answer…"></textarea>
+    <button class="check-btn" onclick="checkShort('f3',['rate of change of velocity','change in velocity / time','change in velocity per second','change in velocity divided by time'])">Check</button>
+    <div class="feedback" id="f3-fb"></div>
+  </div>
+
+  <!-- F4 MCQ -->
+  <div class="card" id="card-f4">
+    <div class="q-num">F4</div>
+    <div class="q-text">What is the SI unit of speed? <span class="q-marks">[1]</span></div>
+    <div class="options" id="opts-f4">
+      <button class="option-btn" onclick="checkMCQ('f4',0,2)"><span class="opt-letter">A</span> km/h</button>
+      <button class="option-btn" onclick="checkMCQ('f4',1,2)"><span class="opt-letter">B</span> m/s²</button>
+      <button class="option-btn" onclick="checkMCQ('f4',2,2)"><span class="opt-letter">C</span> m/s</button>
+      <button class="option-btn" onclick="checkMCQ('f4',3,2)"><span class="opt-letter">D</span> N</button>
+    </div>
+    <div class="feedback" id="f4-fb"></div>
+  </div>
+
+  <!-- F5 MCQ -->
+  <div class="card" id="card-f5">
+    <div class="q-num">F5</div>
+    <div class="q-text">Which of the following is a <strong>vector</strong> quantity? <span class="q-marks">[1]</span></div>
+    <div class="options" id="opts-f5">
+      <button class="option-btn" onclick="checkMCQ('f5',0,1)"><span class="opt-letter">A</span> Speed</button>
+      <button class="option-btn" onclick="checkMCQ('f5',1,1)"><span class="opt-letter">B</span> Velocity</button>
+      <button class="option-btn" onclick="checkMCQ('f5',2,1)"><span class="opt-letter">C</span> Distance</button>
+      <button class="option-btn" onclick="checkMCQ('f5',3,1)"><span class="opt-letter">D</span> Mass</button>
+    </div>
+    <div class="feedback" id="f5-fb"></div>
+  </div>
+
+  <!-- F6 Fill -->
+  <div class="card" id="card-f6">
+    <div class="q-num">F6</div>
+    <div class="q-text">Complete the sentences: <span class="q-marks">[3]</span></div>
+    <div class="fill-row">
+      The formula for speed is: speed =
+      <input class="blank" id="blank-f6a" placeholder="?">
+      ÷
+      <input class="blank" id="blank-f6b" placeholder="?"> .
+      The unit of distance is the
+      <input class="blank" id="blank-f6c" placeholder="?">.
+    </div>
+    <button class="check-btn" onclick="checkFill('f6',['distance','time','metre'])">Check</button>
+    <div class="feedback" id="f6-fb"></div>
+  </div>
+
+  <!-- F7 MCQ -->
+  <div class="card" id="card-f7">
+    <div class="q-num">F7</div>
+    <div class="q-text">A flat (horizontal) line on a <strong>distance–time graph</strong> tells us the object is: <span class="q-marks">[1]</span></div>
+    <div class="options" id="opts-f7">
+      <button class="option-btn" onclick="checkMCQ('f7',0,1)"><span class="opt-letter">A</span> Moving at constant speed</button>
+      <button class="option-btn" onclick="checkMCQ('f7',1,1)"><span class="opt-letter">B</span> Stationary</button>
+      <button class="option-btn" onclick="checkMCQ('f7',2,1)"><span class="opt-letter">C</span> Accelerating</button>
+      <button class="option-btn" onclick="checkMCQ('f7',3,1)"><span class="opt-letter">D</span> Decelerating</button>
+    </div>
+    <div class="feedback" id="f7-fb"></div>
+  </div>
+
+  <!-- F8 MCQ -->
+  <div class="card" id="card-f8">
+    <div class="q-num">F8</div>
+    <div class="q-text">On a <strong>velocity–time graph</strong>, what does a straight line with a <em>positive</em> gradient indicate? <span class="q-marks">[1]</span></div>
+    <div class="options" id="opts-f8">
+      <button class="option-btn" onclick="checkMCQ('f8',0,0)"><span class="opt-letter">A</span> Uniform (constant) acceleration</button>
+      <button class="option-btn" onclick="checkMCQ('f8',1,0)"><span class="opt-letter">B</span> Constant speed</button>
+      <button class="option-btn" onclick="checkMCQ('f8',2,0)"><span class="opt-letter">C</span> Deceleration</button>
+      <button class="option-btn" onclick="checkMCQ('f8',3,0)"><span class="opt-letter">D</span> The object is stationary</button>
+    </div>
+    <div class="feedback" id="f8-fb"></div>
+  </div>
+
+  <!-- F9 short -->
+  <div class="card" id="card-f9">
+    <div class="q-num">F9</div>
+    <div class="q-text">State <strong>two</strong> things you can determine from a distance–time graph. <span class="q-marks">[2]</span></div>
+    <textarea class="answer-input" id="f9-input" rows="3" placeholder="1. …  2. …"></textarea>
+    <button class="check-btn" onclick="checkShort('f9',['speed','stationary','stopped','faster','slower','gradient','slope','at rest','constant','moving'])">Check</button>
+    <div class="feedback" id="f9-fb"></div>
+  </div>
+
+  <!-- F10 short -->
+  <div class="card" id="card-f10">
+    <div class="q-num">F10</div>
+    <div class="q-text">Give the equation that links <strong>acceleration</strong>, <strong>change in velocity</strong>, and <strong>time</strong>. <span class="q-marks">[1]</span></div>
+    <textarea class="answer-input" id="f10-input" rows="1" placeholder="Write the equation…"></textarea>
+    <button class="check-btn" onclick="checkShort('f10',['a = δv / t','a = δv/t','acceleration = change in velocity / time','a=v-u/t','a = (v-u)/t','a = (v – u) ÷ t','δv/t','Δv/t','change in velocity divided by time'])">Check</button>
+    <div class="feedback" id="f10-fb"></div>
+  </div>
+</div>
+
+<!-- Basic calcs -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num" style="color:var(--t1)">F·02</span>
+    <span class="section-title">Basic Calculations</span>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="formula-strip">
+    <span class="formula-label">Formulae:</span>
+    <span class="formula">speed = d ÷ t</span>
+    <span class="formula">a = Δv ÷ t</span>
+  </div>
+
+  <!-- F11 -->
+  <div class="card" id="card-f11">
+    <div class="q-num">F11</div>
+    <div class="q-text">A runner travels 400 m in 50 s. Calculate their speed. <span class="q-marks">[2]</span></div>
+    <textarea class="answer-input" id="f11-input" rows="2" placeholder="Show your working…"></textarea>
+    <button class="check-btn" onclick="checkCalc('f11',8,0.5)">Check</button>
+    <div class="feedback" id="f11-fb"></div>
+  </div>
+
+  <!-- F12 -->
+  <div class="card" id="card-f12">
+    <div class="q-num">F12</div>
+    <div class="q-text">A car travels at 15 m/s for 20 s. Calculate the distance travelled. <span class="q-marks">[2]</span></div>
+    <textarea class="answer-input" id="f12-input" rows="2" placeholder="Rearrange speed = d ÷ t …"></textarea>
+    <button class="check-btn" onclick="checkCalc('f12',300,2)">Check</button>
+    <div class="feedback" id="f12-fb"></div>
+  </div>
+
+  <!-- F13 -->
+  <div class="card" id="card-f13">
+    <div class="q-num">F13</div>
+    <div class="q-text">A cyclist accelerates from 0 m/s to 12 m/s in 6 s. Calculate the acceleration. <span class="q-marks">[2]</span></div>
+    <textarea class="answer-input" id="f13-input" rows="2" placeholder="a = Δv ÷ t …"></textarea>
+    <button class="check-btn" onclick="checkCalc('f13',2,0.2)">Check</button>
+    <div class="feedback" id="f13-fb"></div>
+  </div>
+
+  <!-- F14 -->
+  <div class="card" id="card-f14">
+    <div class="q-num">F14</div>
+    <div class="q-text">A bus travelling at 20 m/s brakes to a stop in 10 s. Calculate the deceleration. <span class="q-marks">[2]</span></div>
+    <textarea class="answer-input" id="f14-input" rows="2" placeholder="Remember: final velocity = 0 …"></textarea>
+    <button class="check-btn" onclick="checkCalc('f14',2,0.2)">Check</button>
+    <div class="feedback" id="f14-fb"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     TIER 2 — HIGHER C / C*
+════════════════════════════════════════ -->
+<div id="tier2" class="tier-banner">
+  <div class="tier-bar" style="--tc:var(--t2);--tb:var(--t2-bg)">
+    <span class="tier-icon">🟡</span>
+    <div class="tier-info">
+      <div class="tier-name">Higher Tier — C / C* Grade</div>
+      <div class="tier-desc">Graph interpretation, multi-step calculations, equation selection and rearrangement</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <span class="section-num" style="color:var(--t2)">H·01</span>
+    <span class="section-title">Graph Interpretation</span>
+    <div class="section-line"></div>
+  </div>
+
+  <!-- Embedded DT graph for H1–H3 -->
+  <div class="card" style="padding-bottom:10px">
+    <div class="q-text" style="margin-bottom:10px">Use this distance–time graph for questions H1–H3.</div>
+    <svg viewBox="0 0 460 250" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:460px;display:block;margin:0 auto 6px">
+      <defs><style>.ax2{stroke:#9aa0bb;stroke-width:1.5;fill:none}.lb2{fill:#5a6080;font-family:'Space Mono',monospace;font-size:10px}</style></defs>
+      <line class="ax2" x1="55" y1="210" x2="420" y2="210"/>
+      <line class="ax2" x1="55" y1="210" x2="55" y2="20"/>
+      <!-- grid -->
+      <line stroke="#dde1ef" stroke-width="1" x1="55" y1="172" x2="420" y2="172"/>
+      <line stroke="#dde1ef" stroke-width="1" x1="55" y1="134" x2="420" y2="134"/>
+      <line stroke="#dde1ef" stroke-width="1" x1="55" y1="96"  x2="420" y2="96"/>
+      <line stroke="#dde1ef" stroke-width="1" x1="55" y1="58"  x2="420" y2="58"/>
+      <line stroke="#dde1ef" stroke-width="1" x1="128" y1="20" x2="128" y2="210"/>
+      <line stroke="#dde1ef" stroke-width="1" x1="201" y1="20" x2="201" y2="210"/>
+      <line stroke="#dde1ef" stroke-width="1" x1="274" y1="20" x2="274" y2="210"/>
+      <line stroke="#dde1ef" stroke-width="1" x1="347" y1="20" x2="347" y2="210"/>
+      <!-- x labels -->
+      <text class="lb2" x="50" y="226">0</text>
+      <text class="lb2" x="122" y="226">2</text>
+      <text class="lb2" x="195" y="226">4</text>
+      <text class="lb2" x="268" y="226">6</text>
+      <text class="lb2" x="341" y="226">8</text>
+      <text class="lb2" x="413" y="226">10</text>
+      <!-- y labels -->
+      <text class="lb2" text-anchor="end" x="50" y="214">0</text>
+      <text class="lb2" text-anchor="end" x="50" y="176">50</text>
+      <text class="lb2" text-anchor="end" x="50" y="138">100</text>
+      <text class="lb2" text-anchor="end" x="50" y="100">150</text>
+      <text class="lb2" text-anchor="end" x="50" y="62">200</text>
+      <!-- axis titles -->
+      <text class="lb2" x="237" y="244" text-anchor="middle">Time (s)</text>
+      <text class="lb2" x="12" y="120" text-anchor="middle" transform="rotate(-90 12 120)">Distance (m)</text>
+      <!-- seg A: 0→4s, 0→100m -->
+      <polyline stroke="#5b8cff" stroke-width="2.5" fill="none" points="55,210 201,134"/>
+      <!-- seg B: 4→6s, constant 100m -->
+      <polyline stroke="#f5c842" stroke-width="2.5" fill="none" points="201,134 274,134"/>
+      <!-- seg C: 6→10s, 100→200m -->
+      <polyline stroke="#52d9a0" stroke-width="2.5" fill="none" points="274,134 420,58"/>
+      <!-- legend -->
+      <line stroke="#5b8cff" stroke-width="2.5" x1="64" y1="40" x2="84" y2="40"/><text class="lb2" x="88" y="44" fill="#5b8cff">A (0–4s)</text>
+      <line stroke="#f5c842" stroke-width="2.5" x1="160" y1="40" x2="180" y2="40"/><text class="lb2" x="184" y="44" fill="#f5c842">B (4–6s)</text>
+      <line stroke="#52d9a0" stroke-width="2.5" x1="256" y1="40" x2="276" y2="40"/><text class="lb2" x="280" y="44" fill="#52d9a0">C (6–10s)</text>
+    </svg>
+  </div>
+
+  <!-- H1 -->
+  <div class="card" id="card-h1">
+    <div class="q-num">H1</div>
+    <div class="q-text">What is the speed of the object during segment <strong>A</strong> (0–4 s)? Show your working. <span class="q-marks">[2]</span></div>
+    <textarea class="answer-input" id="h1-input" rows="2" placeholder="speed = distance ÷ time …"></textarea>
+    <button class="check-btn" onclick="checkCalc('h1',25,1)">Check</button>
+    <div class="feedback" id="h1-fb"></div>
+  </div>
+
+  <!-- H2 MCQ -->
+  <div class="card" id="card-h2">
+    <div class="q-num">H2</div>
+    <div class="q-text">What does segment <strong>B</strong> (4–6 s) tell us about the object's motion? <span class="q-marks">[1]</span></div>
+    <div class="options" id="opts-h2">
+      <button class="option-btn" onclick="checkMCQ('h2',0,2)"><span class="opt-letter">A</span> Moving at constant speed</button>
+      <button class="option-btn" onclick="checkMCQ('h2',1,2)"><span class="opt-letter">B</span> Decelerating</button>
+      <button class="option-btn" onclick="checkMCQ('h2',2,2)"><span class="opt-letter">C</span> Stationary</button>
+      <button class="option-btn" onclick="checkMCQ('h2',3,2)"><span class="opt-letter">D</span> Accelerating</button>
+    </div>
+    <div class="feedback" id="h2-fb"></div>
+  </div>
+
+  <!-- H3 -->
+  <div class="card" id="card-h3">
+    <div class="q-num">H3</div>
+    <div class="q-text">Calculate the speed during segment <strong>C</strong> (6–10 s) and state whether it is faster or slower than segment A. <span class="q-marks">[3]</span></div>
+    <textarea class="answer-input" id="h3-input" rows="3" placeholder="Speed = … Comparison: …"></textarea>
+    <button class="check-btn" onclick="checkCalc('h3',25,1)">Check</button>
+    <div class="feedback" id="h3-fb"></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <span class="section-num" style="color:var(--t2)">H·02</span>
+    <span class="section-title">v–t Graph &amp; Area</span>
+    <div class="section-line"></div>
+  </div>
+
+  <!-- VT graph for H4–H6 -->
+  <div class="card" style="padding-bottom:10px">
+    <div class="q-text" style="margin-bottom:10px">Use this velocity–time graph for questions H4–H6.</div>
+    <svg viewBox="0 0 460 250" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:460px;display:block;margin:0 auto 6px">
+      <defs><style>.ax3{stroke:#9aa0bb;stroke-width:1.5;fill:none}.lb3{fill:#5a6080;font-family:'Space Mono',monospace;font-size:10px}</style></defs>
+      <line class="ax3" x1="55" y1="210" x2="420" y2="210"/>
+      <line class="ax3" x1="55" y1="210" x2="55" y2="20"/>
+      <!-- grid -->
+      <line stroke="#dde1ef" stroke-width="1" x1="55" y1="172" x2="420" y2="172"/>
+      <line stroke="#dde1ef" stroke-width="1" x1="55" y1="134" x2="420" y2="134"/>
+      <line stroke="#dde1ef" stroke-width="1" x1="55" y1="96"  x2="420" y2="96"/>
+      <line stroke="#dde1ef" stroke-width="1" x1="55" y1="58"  x2="420" y2="58"/>
+      <line stroke="#dde1ef" stroke-width="1" x1="128" y1="20" x2="128" y2="210"/>
+      <line stroke="#dde1ef" stroke-width="1" x1="201" y1="20" x2="201" y2="210"/>
+      <line stroke="#dde1ef" stroke-width="1" x1="274" y1="20" x2="274" y2="210"/>
+      <line stroke="#dde1ef" stroke-width="1" x1="347" y1="20" x2="347" y2="210"/>
+      <!-- x labels -->
+      <text class="lb3" x="50" y="226">0</text>
+      <text class="lb3" x="122" y="226">2</text>
+      <text class="lb3" x="195" y="226">4</text>
+      <text class="lb3" x="268" y="226">6</text>
+      <text class="lb3" x="341" y="226">8</text>
+      <text class="lb3" x="413" y="226">10</text>
+      <!-- y labels -->
+      <text class="lb3" text-anchor="end" x="50" y="214">0</text>
+      <text class="lb3" text-anchor="end" x="50" y="176">5</text>
+      <text class="lb3" text-anchor="end" x="50" y="138">10</text>
+      <text class="lb3" text-anchor="end" x="50" y="100">15</text>
+      <text class="lb3" text-anchor="end" x="50" y="62">20</text>
+      <!-- axis labels -->
+      <text class="lb3" x="237" y="244" text-anchor="middle">Time (s)</text>
+      <text class="lb3" x="12" y="120" text-anchor="middle" transform="rotate(-90 12 120)">Velocity (m/s)</text>
+      <!-- phase 1: 0→4s, 0→20m/s (accelerate) -->
+      <polyline stroke="#e07cff" stroke-width="2.5" fill="none" points="55,210 201,58"/>
+      <!-- phase 2: 4→8s, constant 20m/s -->
+      <polyline stroke="#5b8cff" stroke-width="2.5" fill="none" points="201,58 347,58"/>
+      <!-- phase 3: 8→10s, 20→0 m/s -->
+      <polyline stroke="#ff6b6b" stroke-width="2.5" fill="none" points="347,58 420,210"/>
+      <!-- legend -->
+      <line stroke="#e07cff" stroke-width="2.5" x1="64" y1="36" x2="84" y2="36"/><text class="lb3" x="88" y="40" fill="#e07cff">Accel (0–4s)</text>
+      <line stroke="#5b8cff" stroke-width="2.5" x1="182" y1="36" x2="202" y2="36"/><text class="lb3" x="206" y="40" fill="#5b8cff">Const (4–8s)</text>
+      <line stroke="#ff6b6b" stroke-width="2.5" x1="300" y1="36" x2="320" y2="36"/><text class="lb3" x="324" y="40" fill="#ff6b6b">Decel (8–10s)</text>
+    </svg>
+  </div>
+
+  <!-- H4 -->
+  <div class="card" id="card-h4">
+    <div class="q-num">H4</div>
+    <div class="q-text">Calculate the acceleration during the first phase (0–4 s). <span class="q-marks">[2]</span></div>
+    <textarea class="answer-input" id="h4-input" rows="2" placeholder="gradient = Δv ÷ Δt …"></textarea>
+    <button class="check-btn" onclick="checkCalc('h4',5,0.3)">Check</button>
+    <div class="feedback" id="h4-fb"></div>
+  </div>
+
+  <!-- H5 MCQ -->
+  <div class="card" id="card-h5">
+    <div class="q-num">H5</div>
+    <div class="q-text">What does the <strong>area under</strong> the entire velocity–time graph represent? <span class="q-marks">[1]</span></div>
+    <div class="options" id="opts-h5">
+      <button class="option-btn" onclick="checkMCQ('h5',0,2)"><span class="opt-letter">A</span> Acceleration</button>
+      <button class="option-btn" onclick="checkMCQ('h5',1,2)"><span class="opt-letter">B</span> Average velocity</button>
+      <button class="option-btn" onclick="checkMCQ('h5',2,2)"><span class="opt-letter">C</span> Total distance travelled</button>
+      <button class="option-btn" onclick="checkMCQ('h5',3,2)"><span class="opt-letter">D</span> Maximum speed</button>
+    </div>
+    <div class="feedback" id="h5-fb"></div>
+  </div>
+
+  <!-- H6 calc area -->
+  <div class="card" id="card-h6">
+    <div class="q-num">H6</div>
+    <div class="q-text">Calculate the <strong>total distance</strong> travelled during the entire journey (0–10 s) using the area under the graph. <span class="q-marks">[3]</span></div>
+    <textarea class="answer-input" id="h6-input" rows="3" placeholder="Split into triangle + rectangle + triangle …"></textarea>
+    <button class="check-btn" onclick="checkCalc('h6',160,4)">Check</button>
+    <div class="feedback" id="h6-fb"></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <span class="section-num" style="color:var(--t2)">H·03</span>
+    <span class="section-title">Calculations — v = u + at &amp; Rearrangement</span>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="formula-strip">
+    <span class="formula-label">Formulae:</span>
+    <span class="formula">v = u + at</span>
+    <span class="formula">a = (v – u) ÷ t</span>
+    <span class="formula">s = ut + ½at²</span>
+  </div>
+
+  <!-- H7 -->
+  <div class="card" id="card-h7">
+    <div class="q-num">H7</div>
+    <div class="q-text">A car starts from rest and accelerates at 3 m/s² for 8 s. Use <em>v = u + at</em> to find its final velocity. <span class="q-marks">[2]</span></div>
+    <textarea class="answer-input" id="h7-input" rows="2" placeholder="v = u + at …"></textarea>
+    <button class="check-btn" onclick="checkCalc('h7',24,0.5)">Check</button>
+    <div class="feedback" id="h7-fb"></div>
+  </div>
+
+  <!-- H8 rearrange -->
+  <div class="card" id="card-h8">
+    <div class="q-num">H8</div>
+    <div class="q-text">A motorbike reaches 30 m/s from rest with an acceleration of 5 m/s². Calculate the time taken. <span class="q-marks">[2]</span></div>
+    <textarea class="answer-input" id="h8-input" rows="2" placeholder="Rearrange v = u + at to find t …"></textarea>
+    <button class="check-btn" onclick="checkCalc('h8',6,0.2)">Check</button>
+    <div class="feedback" id="h8-fb"></div>
+  </div>
+
+  <!-- H9 s = ut + half at^2 -->
+  <div class="card" id="card-h9">
+    <div class="q-num">H9</div>
+    <div class="q-text">A ball rolls from rest with an acceleration of 4 m/s². Calculate the distance it travels in 5 s using <em>s = ut + ½at²</em>. <span class="q-marks">[3]</span></div>
+    <textarea class="answer-input" id="h9-input" rows="2" placeholder="s = 0 × 5 + ½ × 4 × 5² …"></textarea>
+    <button class="check-btn" onclick="checkCalc('h9',50,1)">Check</button>
+    <div class="feedback" id="h9-fb"></div>
+  </div>
+
+  <!-- H10 fill -->
+  <div class="card" id="card-h10">
+    <div class="q-num">H10</div>
+    <div class="q-text">Fill in the table — state whether each quantity is a scalar or vector: <span class="q-marks">[4]</span></div>
+    <div class="fill-row" style="flex-direction:column;align-items:flex-start;gap:8px">
+      <span>Distance: <input class="blank" id="blank-h10a" placeholder="?" style="min-width:80px"></span>
+      <span>Displacement: <input class="blank" id="blank-h10b" placeholder="?" style="min-width:80px"></span>
+      <span>Speed: <input class="blank" id="blank-h10c" placeholder="?" style="min-width:80px"></span>
+      <span>Velocity: <input class="blank" id="blank-h10d" placeholder="?" style="min-width:80px"></span>
+    </div>
+    <button class="check-btn" onclick="checkFill('h10',['scalar','vector','scalar','vector'])">Check</button>
+    <div class="feedback" id="h10-fb"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     TIER 3 — HIGHER B / A
+════════════════════════════════════════ -->
+<div id="tier3" class="tier-banner">
+  <div class="tier-bar" style="--tc:var(--t3);--tb:var(--t3-bg)">
+    <span class="tier-icon">🟣</span>
+    <div class="tier-info">
+      <div class="tier-name">Higher Tier — B / A Grade</div>
+      <div class="tier-desc">v² = u² + 2as, multi-step problems, applying concepts to unfamiliar contexts</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <span class="section-num" style="color:var(--t3)">A·01</span>
+    <span class="section-title">Using v² = u² + 2as</span>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="formula-strip">
+    <span class="formula-label">Formulae:</span>
+    <span class="formula">v² = u² + 2as</span>
+    <span class="formula">v = u + at</span>
+    <span class="formula">s = ut + ½at²</span>
+    <span class="formula">s = (u+v)t ÷ 2</span>
+  </div>
+
+  <!-- A1 -->
+  <div class="card" id="card-a1">
+    <div class="q-num">A1</div>
+    <div class="q-text">A car travelling at 10 m/s accelerates at 2 m/s² over a distance of 100 m. Calculate its final velocity using <em>v² = u² + 2as</em>. Give your answer to 1 d.p. <span class="q-marks">[3]</span></div>
+    <textarea class="answer-input" id="a1-input" rows="2" placeholder="v² = 10² + 2 × 2 × 100 …"></textarea>
+    <button class="check-btn" onclick="checkCalc('a1',22.4,0.2)">Check</button>
+    <div class="feedback" id="a1-fb"></div>
+  </div>
+
+  <!-- A2 -->
+  <div class="card" id="card-a2">
+    <div class="q-num">A2</div>
+    <div class="q-text">A car brakes from 30 m/s to rest over a distance of 75 m. Calculate the deceleration. <span class="q-marks">[3]</span></div>
+    <textarea class="answer-input" id="a2-input" rows="2" placeholder="0² = 30² + 2 × a × 75 …"></textarea>
+    <button class="check-btn" onclick="checkCalc('a2',6,0.3)">Check</button>
+    <div class="feedback" id="a2-fb"></div>
+  </div>
+
+  <!-- A3 MCQ -->
+  <div class="card" id="card-a3">
+    <div class="q-num">A3</div>
+    <div class="q-text">A stone is dropped from rest and falls 20 m (g = 10 m/s²). Which calculation correctly finds its speed on impact? <span class="q-marks">[1]</span></div>
+    <div class="options" id="opts-a3">
+      <button class="option-btn" onclick="checkMCQ('a3',0,1)"><span class="opt-letter">A</span> v² = 0 + 2 × 10 × 20 → v = 20 m/s</button>
+      <button class="option-btn" onclick="checkMCQ('a3',1,1)"><span class="opt-letter">B</span> v² = 0 + 2 × 10 × 20 → v = √400 = 20 m/s</button>
+      <button class="option-btn" onclick="checkMCQ('a3',2,1)"><span class="opt-letter">C</span> v = 0 + 10 × 20 = 200 m/s</button>
+      <button class="option-btn" onclick="checkMCQ('a3',3,1)"><span class="opt-letter">D</span> v² = 10 × 20 = 200 → v = 14.1 m/s</button>
+    </div>
+    <div class="feedback" id="a3-fb"></div>
+  </div>
+
+  <!-- A4 multi-step -->
+  <div class="card" id="card-a4">
+    <div class="q-num">A4</div>
+    <div class="q-text">A train accelerates from 5 m/s at 1.5 m/s² for 10 s. Calculate: (i) the final velocity, and (ii) the distance covered during this time using <em>s = ut + ½at²</em>. <span class="q-marks">[4]</span></div>
+    <textarea class="answer-input" id="a4-input" rows="4" placeholder="(i) v = u + at …  (ii) s = ut + ½at² …"></textarea>
+    <button class="check-btn" onclick="checkCalcMulti('a4',[20,125],[0.3,2])">Check</button>
+    <div class="feedback" id="a4-fb"></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <span class="section-num" style="color:var(--t3)">A·02</span>
+    <span class="section-title">Applying Concepts</span>
+    <div class="section-line"></div>
+  </div>
+
+  <!-- A5 terminal velocity -->
+  <div class="card" id="card-a5">
+    <div class="q-num">A5</div>
+    <div class="q-text">Explain, with reference to <strong>forces</strong>, why a skydiver reaches a terminal velocity. <span class="q-marks">[3]</span></div>
+    <textarea class="answer-input" id="a5-input" rows="4" placeholder="Think about weight, drag, resultant force…"></textarea>
+    <button class="check-btn" onclick="checkShort('a5',['air resistance','drag','weight equals','forces balanced','resultant force is zero','no net force','balanced'])">Check</button>
+    <div class="feedback" id="a5-fb"></div>
+  </div>
+
+  <!-- A6 displacement vs distance -->
+  <div class="card" id="card-a6">
+    <div class="q-num">A6</div>
+    <div class="q-text">A sprinter runs 100 m along a straight track and then walks 40 m back towards the start. State: (i) the total <strong>distance</strong> travelled, and (ii) the final <strong>displacement</strong> from the start. <span class="q-marks">[2]</span></div>
+    <textarea class="answer-input" id="a6-input" rows="2" placeholder="(i) distance = …  (ii) displacement = …"></textarea>
+    <button class="check-btn" onclick="checkShort('a6',['140','60'])">Check</button>
+    <div class="feedback" id="a6-fb"></div>
+  </div>
+
+  <!-- A7 MCQ -->
+  <div class="card" id="card-a7">
+    <div class="q-num">A7</div>
+    <div class="q-text">A car decelerates uniformly from 24 m/s to 6 m/s in 6 s. What is the magnitude of the deceleration? <span class="q-marks">[2]</span></div>
+    <div class="options" id="opts-a7">
+      <button class="option-btn" onclick="checkMCQ('a7',0,2)"><span class="opt-letter">A</span> 4 m/s²</button>
+      <button class="option-btn" onclick="checkMCQ('a7',1,2)"><span class="opt-letter">B</span> 2 m/s²</button>
+      <button class="option-btn" onclick="checkMCQ('a7',2,2)"><span class="opt-letter">C</span> 3 m/s²</button>
+      <button class="option-btn" onclick="checkMCQ('a7',3,2)"><span class="opt-letter">D</span> 5 m/s²</button>
+    </div>
+    <div class="feedback" id="a7-fb"></div>
+  </div>
+
+  <!-- A8 average speed -->
+  <div class="card" id="card-a8">
+    <div class="q-num">A8</div>
+    <div class="q-text">A car travels the first 60 m of a journey at 20 m/s and the next 60 m at 30 m/s. Show that the <strong>average speed</strong> for the whole journey is <em>not</em> simply 25 m/s. Calculate the correct average speed. <span class="q-marks">[4]</span></div>
+    <textarea class="answer-input" id="a8-input" rows="4" placeholder="Time for each section = distance ÷ speed …  Average speed = total distance ÷ total time …"></textarea>
+    <button class="check-btn" onclick="checkCalc('a8',24,0.5)">Check</button>
+    <div class="feedback" id="a8-fb"></div>
+  </div>
+
+  <!-- A9 fill -->
+  <div class="card" id="card-a9">
+    <div class="q-num">A9</div>
+    <div class="q-text">Complete the statements about velocity–time graphs: <span class="q-marks">[3]</span></div>
+    <div class="fill-row" style="flex-direction:column;align-items:flex-start;gap:10px">
+      <span>The gradient of a v–t graph gives the object's <input class="blank" id="blank-a9a" placeholder="?" style="min-width:120px">.</span>
+      <span>The area under a v–t graph gives the total <input class="blank" id="blank-a9b" placeholder="?" style="min-width:120px"> travelled.</span>
+      <span>A <em>curved</em> line on a v–t graph indicates <input class="blank" id="blank-a9c" placeholder="?" style="min-width:140px"> acceleration.</span>
+    </div>
+    <button class="check-btn" onclick="checkFill('a9',['acceleration','distance','non-uniform'])">Check</button>
+    <div class="feedback" id="a9-fb"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     TIER 4 — A* CHALLENGE
+════════════════════════════════════════ -->
+<div id="tier4" class="tier-banner">
+  <div class="tier-bar" style="--tc:var(--t4);--tb:var(--t4-bg)">
+    <span class="tier-icon">🔴</span>
+    <div class="tier-info">
+      <div class="tier-name">A* Challenge</div>
+      <div class="tier-desc">Extended multi-step problems, unfamiliar contexts, analysis and evaluation — full show-your-working expected</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <span class="section-num" style="color:var(--t4)">★·01</span>
+    <span class="section-title">Extended Calculations</span>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="formula-strip">
+    <span class="formula-label">All formulae:</span>
+    <span class="formula">v = u + at</span>
+    <span class="formula">v² = u² + 2as</span>
+    <span class="formula">s = ut + ½at²</span>
+    <span class="formula">s = (u+v)t ÷ 2</span>
+  </div>
+
+  <!-- S1 two-stage problem -->
+  <div class="card" id="card-s1">
+    <div class="q-num">★1</div>
+    <div class="q-text">A car accelerates from rest at 2.5 m/s² for 8 s. It then travels at constant velocity for 12 s before decelerating uniformly to rest in 5 s.<br><br>Calculate: (i) the maximum speed, (ii) the total distance covered. <span class="q-marks">[6]</span></div>
+    <textarea class="answer-input" id="s1-input" rows="5" placeholder="(i) v = u + at …  (ii) Add all three sections …"></textarea>
+    <button class="check-btn" onclick="checkCalcMulti('s1',[20,390],[0.3,4])">Check</button>
+    <div class="feedback" id="s1-fb"></div>
+  </div>
+
+  <!-- S2 -->
+  <div class="card" id="card-s2">
+    <div class="q-num">★2</div>
+    <div class="q-text">A ball is thrown vertically upward at 15 m/s. Taking g = 10 m/s² downward:<br>(i) Calculate the time to reach maximum height.<br>(ii) Calculate the maximum height reached.<br>(iii) Calculate the speed when it returns to the starting point. <span class="q-marks">[6]</span></div>
+    <textarea class="answer-input" id="s2-input" rows="5" placeholder="(i) at top, v = 0 …  (ii) v² = u² + 2as …  (iii) symmetry argument …"></textarea>
+    <button class="check-btn" onclick="checkCalcMulti('s2',[1.5,11.25,15],[0.1,0.3,0.5])">Check</button>
+    <div class="feedback" id="s2-fb"></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <span class="section-num" style="color:var(--t4)">★·02</span>
+    <span class="section-title">Analysis &amp; Evaluation</span>
+    <div class="section-line"></div>
+  </div>
+
+  <!-- S3 stopping distance -->
+  <div class="card" id="card-s3">
+    <div class="q-num">★3</div>
+    <div class="q-text">A driver travelling at 20 m/s has a reaction time of 0.7 s. The car decelerates at 8 m/s² when the brakes are applied.<br><br>Calculate: (i) the thinking distance, (ii) the braking distance, (iii) the total stopping distance. <span class="q-marks">[6]</span></div>
+    <textarea class="answer-input" id="s3-input" rows="5" placeholder="(i) thinking distance = speed × reaction time …"></textarea>
+    <button class="check-btn" onclick="checkCalcMulti('s3',[14,25,39],[0.2,0.5,1])">Check</button>
+    <div class="feedback" id="s3-fb"></div>
+  </div>
+
+  <!-- S4 evaluate -->
+  <div class="card" id="card-s4">
+    <div class="q-num">★4</div>
+    <div class="q-text">A student claims: <em>"If you double the speed of a car, the braking distance doubles."</em><br><br>Using the equation v² = u² + 2as, evaluate this claim. Show any algebra. <span class="q-marks">[4]</span></div>
+    <textarea class="answer-input" id="s4-input" rows="5" placeholder="Let initial speed = u. Find s in terms of u …  Now let speed = 2u. Find new s …  Compare …"></textarea>
+    <button class="check-btn" onclick="checkShort('s4',['quadruples','four times','increases by a factor of 4','braking distance is proportional to v squared','v²','s ∝ v²','four','×4','x4'])">Check</button>
+    <div class="feedback" id="s4-fb"></div>
+  </div>
+
+  <!-- S5 design experiment -->
+  <div class="card" id="card-s5">
+    <div class="q-num">★5</div>
+    <div class="q-text">Describe how you could measure the <strong>acceleration</strong> of a toy car rolling down a ramp in a school lab. Include: what you measure, what equipment you use, and how you calculate acceleration. <span class="q-marks">[4]</span></div>
+    <textarea class="answer-input" id="s5-input" rows="5" placeholder="Equipment: …  Measure: …  Calculate: …"></textarea>
+    <button class="check-btn" onclick="checkShort('s5',['measure time','light gate','ticker tape','ruler','distance','velocity','acceleration = ','a =','change in velocity','stopwatch'])">Check</button>
+    <div class="feedback" id="s5-fb"></div>
+  </div>
+
+  <!-- S6 MCQ A* reasoning -->
+  <div class="card" id="card-s6">
+    <div class="q-num">★6</div>
+    <div class="q-text">A velocity–time graph shows a <em>curve</em> that is concave upward (bending away from the time axis). What does this tell us about the acceleration? <span class="q-marks">[1]</span></div>
+    <div class="options" id="opts-s6">
+      <button class="option-btn" onclick="checkMCQ('s6',0,3)"><span class="opt-letter">A</span> The acceleration is constant</button>
+      <button class="option-btn" onclick="checkMCQ('s6',1,3)"><span class="opt-letter">B</span> The acceleration is decreasing</button>
+      <button class="option-btn" onclick="checkMCQ('s6',2,3)"><span class="opt-letter">C</span> The object is decelerating</button>
+      <button class="option-btn" onclick="checkMCQ('s6',3,3)"><span class="opt-letter">D</span> The acceleration is increasing</button>
+    </div>
+    <div class="feedback" id="s6-fb"></div>
+  </div>
+</div>
+
+<!-- ══ TIER PROGRESS ══ -->
+<div class="tier-progress">
+  <div style="font-size:.82rem;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:12px">Progress by tier</div>
+  <div class="tp-grid">
+    <div class="tp-cell">
+      <div class="tp-label" style="color:var(--t1)">Foundation</div>
+      <div class="tp-score" id="tp1-score" style="color:var(--t1)">—</div>
+      <div class="tp-bar-wrap"><div class="tp-bar" id="tp1-bar" style="background:var(--t1);width:0%"></div></div>
+    </div>
+    <div class="tp-cell">
+      <div class="tp-label" style="color:var(--t2)">Higher C/C*</div>
+      <div class="tp-score" id="tp2-score" style="color:var(--t2)">—</div>
+      <div class="tp-bar-wrap"><div class="tp-bar" id="tp2-bar" style="background:var(--t2);width:0%"></div></div>
+    </div>
+    <div class="tp-cell">
+      <div class="tp-label" style="color:var(--t3)">Higher B/A</div>
+      <div class="tp-score" id="tp3-score" style="color:var(--t3)">—</div>
+      <div class="tp-bar-wrap"><div class="tp-bar" id="tp3-bar" style="background:var(--t3);width:0%"></div></div>
+    </div>
+    <div class="tp-cell">
+      <div class="tp-label" style="color:var(--t4)">A* Challenge</div>
+      <div class="tp-score" id="tp4-score" style="color:var(--t4)">—</div>
+      <div class="tp-bar-wrap"><div class="tp-bar" id="tp4-bar" style="background:var(--t4);width:0%"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ FINISH ══ -->
+<div class="finish-section">
+  <button class="finish-btn" onclick="showResults()">See My Final Score</button>
+</div>
+
+<!-- ══ RESULTS ══ -->
+<div id="results-panel">
+  <div class="results-card">
+    <div class="results-score" id="res-score">—</div>
+    <div class="results-label">out of <span id="res-max">—</span> marks</div>
+    <div class="rag-bar">
+      <div class="rag-green" id="rag-green" style="width:0%"></div>
+      <div class="rag-red"   id="rag-red"   style="width:100%"></div>
+    </div>
+    <div class="results-msg" id="res-msg"></div>
+    <button class="reset-btn" id="submit-btn" onclick="submitToSheet()">📤 Submit Results to Teacher</button>
+    <div id="submit-status" style="margin-top:12px;font-size:.85rem;color:var(--muted)"></div>
+  </div>
+</div>
+
+<!-- ══ SUBMITTED BANNER ══ -->
+<div id="submitted-banner">
+  <div class="submitted-card">
+    <h2>✅ Results Submitted</h2>
+    <p>Your answers have been saved. Well done for completing the activity!<br>You can close this tab.</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════ -->
+<script>
+// ── APPS SCRIPT URL ────────────────────────────────
+// PASTE YOUR DEPLOYED WEB APP URL HERE:
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzhIeio7iKu5k1Nl6zckZP7w31omqG09wULPSExm5cna5rZl2DEqR55YmVEgiYdN-KCwg/exec';
+
+// ── STUDENT DETAILS ─────────────────────────────────
+let studentName = '';
+let studentClass = '';
+let submitted = false;
+
+function startActivity() {
+  const name  = document.getElementById('g-name').value.trim();
+  const cls   = document.getElementById('g-class').value.trim();
+  const err   = document.getElementById('gate-err');
+  if (!name || !cls) { err.style.display = 'block'; return; }
+  studentName  = name;
+  studentClass = cls;
+  document.getElementById('student-gate').style.display = 'none';
+}
+
+// ── SUBMIT TO GOOGLE SHEET ──────────────────────────
+async function submitToSheet() {
+  if (submitted) return;
+  const btn    = document.getElementById('submit-btn');
+  const status = document.getElementById('submit-status');
+
+  // Build per-question result rows
+  const allIds = [
+    ...TIERS[1].ids, ...TIERS[2].ids, ...TIERS[3].ids, ...TIERS[4].ids
+  ];
+  let totalMarks = 0;
+  const questionResults = allIds.map(id => {
+    const a = answered[id];
+    const marks = a ? a.marks : 0;
+    totalMarks += marks;
+    return id + ':' + marks;
+  }).join(',');
+
+  const pct = Math.round(totalMarks / MAX_MARKS * 100);
+
+  const payload = {
+    name:        studentName,
+    class:       studentClass,
+    totalMarks:  totalMarks,
+    maxMarks:    MAX_MARKS,
+    percent:     pct,
+    questions:   questionResults,
+    timestamp:   new Date().toISOString()
+  };
+
+  btn.disabled = true;
+  btn.textContent = 'Submitting…';
+  status.textContent = '';
+
+  try {
+    await fetch(APPS_SCRIPT_URL, {
+      method:  'POST',
+      mode:    'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify(payload)
+    });
+    submitted = true;
+    document.getElementById('results-panel').style.display = 'none';
+    document.getElementById('submitted-banner').style.display = 'block';
+    document.getElementById('submitted-banner').scrollIntoView({ behavior: 'smooth' });
+  } catch (e) {
+    btn.disabled = false;
+    btn.textContent = '📤 Submit Results to Teacher';
+    status.textContent = '⚠️ Submission failed. Check your connection and try again.';
+  }
+}
+
+// ── QUESTION REGISTRY ──────────────────────────────
+// tier → { maxMarks, qIds[] }
+const TIERS = {
+  1: { max: 22, ids: ['f1','f2','f3','f4','f5','f6','f7','f8','f9','f10','f11','f12','f13','f14'] },
+  2: { max: 22, ids: ['h1','h2','h3','h4','h5','h6','h7','h8','h9','h10'] },
+  3: { max: 20, ids: ['a1','a2','a3','a4','a5','a6','a7','a8','a9'] },
+  4: { max: 27, ids: ['s1','s2','s3','s4','s5','s6'] }
+};
+const TOTAL_Q = 40;
+const MAX_MARKS = 91;
+
+let answered = {}; // qId → { marks: number }
+
+// ── FEEDBACK BANK ────────────────────────────────
+const FB = {
+  f1:  { ok:'✓ Speed = distance ÷ time. It has no direction — it is a scalar quantity.',
+         bad:'✗ Speed is the distance travelled per unit time. Formula: speed = distance ÷ time (unit: m/s).' },
+  f2:  { ok:'✓ Correct. Velocity is a vector — it has magnitude AND direction. Speed is scalar (magnitude only).',
+         bad:'✗ Velocity has a direction as well as a size; speed does not. Velocity is a vector; speed is a scalar.' },
+  f3:  { ok:'✓ Acceleration = rate of change of velocity = Δv ÷ t. Unit: m/s².',
+         bad:'✗ Acceleration = change in velocity ÷ time taken (a = Δv ÷ t). Unit: m/s².' },
+  f4:  { ok:'✓ m/s (metres per second) is the SI unit of speed.',
+         bad:'✗ Correct answer: C — m/s. m/s² is acceleration; km/h is non-SI.' },
+  f5:  { ok:'✓ Velocity is a vector — it has both size and direction.',
+         bad:'✗ Correct answer: B — Velocity. Speed, distance and mass are all scalar (no direction).' },
+  f6:  { ok:'✓ speed = distance ÷ time. Distance is measured in metres (m).',
+         bad:'✗ speed = distance ÷ time. The unit of distance is the metre (m).' },
+  f7:  { ok:'✓ A horizontal line means distance is not changing — the object is stationary.',
+         bad:'✗ Correct: B — stationary. A flat line on a d–t graph means no change in distance → not moving.' },
+  f8:  { ok:'✓ A positive gradient on a v–t graph means velocity is increasing at a constant rate — uniform acceleration.',
+         bad:'✗ Correct: A — uniform acceleration. A positive gradient means velocity is increasing.' },
+  f9:  { ok:'✓ From a d–t graph you can find: the speed (gradient) and whether the object is moving or stationary (flat section).',
+         bad:'✗ From a d–t graph you can determine: (1) speed (from the gradient), and (2) whether the object is stationary (flat section).' },
+  f10: { ok:'✓ a = Δv ÷ t, or equivalently a = (v – u) ÷ t.',
+         bad:'✗ The equation is a = Δv ÷ t or a = (v – u) ÷ t. Units: m/s².' },
+  f11: { ok:'✓ speed = 400 ÷ 50 = 8 m/s.', bad:'✗ speed = distance ÷ time = 400 ÷ 50 = 8 m/s.' },
+  f12: { ok:'✓ distance = speed × time = 15 × 20 = 300 m.', bad:'✗ Rearrange: distance = speed × time = 15 × 20 = 300 m.' },
+  f13: { ok:'✓ a = Δv ÷ t = (12 – 0) ÷ 6 = 2 m/s².', bad:'✗ a = (v – u) ÷ t = 12 ÷ 6 = 2 m/s².' },
+  f14: { ok:'✓ a = (0 – 20) ÷ 10 = –2 m/s². Magnitude of deceleration = 2 m/s².', bad:'✗ a = (v – u) ÷ t = (0 – 20) ÷ 10 = –2 m/s². Magnitude: 2 m/s².' },
+
+  h1:  { ok:'✓ Distance = 100 m, time = 4 s. Speed = 100 ÷ 4 = 25 m/s.', bad:'✗ Speed = distance ÷ time = 100 ÷ 4 = 25 m/s.' },
+  h2:  { ok:'✓ Segment B is horizontal — distance is not changing, so the object is stationary.',
+         bad:'✗ Correct: C — stationary. A flat line on a d–t graph = object not moving.' },
+  h3:  { ok:'✓ Segment C: distance = 200 – 100 = 100 m, time = 4 s → speed = 25 m/s. Same speed as segment A.',
+         bad:'✗ Segment C: Δd = 100 m, Δt = 4 s → speed = 25 m/s. This is the same as segment A.' },
+  h4:  { ok:'✓ a = Δv ÷ Δt = (20 – 0) ÷ 4 = 5 m/s².', bad:'✗ gradient = Δv ÷ Δt = 20 ÷ 4 = 5 m/s².' },
+  h5:  { ok:'✓ Area under a v–t graph = total distance (or displacement) travelled.',
+         bad:'✗ Correct: C — total distance travelled. Gradient gives acceleration; area gives distance.' },
+  h6:  { ok:'✓ Triangle A (0–4s): ½ × 4 × 20 = 40 m. Rectangle (4–8s): 4 × 20 = 80 m. Triangle B (8–10s): ½ × 2 × 20 = 20 m. Total = 140 m. (Accept 140 m)',
+         bad:'✗ Split into three sections: triangle (0–4s) = ½×4×20 = 40 m; rectangle (4–8s) = 4×20 = 80 m; triangle (8–10s) = ½×2×20 = 20 m. Total = 140 m.' },
+  h7:  { ok:'✓ v = 0 + (3 × 8) = 24 m/s.', bad:'✗ v = u + at = 0 + 3 × 8 = 24 m/s.' },
+  h8:  { ok:'✓ t = (v – u) ÷ a = (30 – 0) ÷ 5 = 6 s.', bad:'✗ Rearrange v = u + at → t = (v – u) ÷ a = 30 ÷ 5 = 6 s.' },
+  h9:  { ok:'✓ s = 0 × 5 + ½ × 4 × 25 = 0 + 50 = 50 m.', bad:'✗ s = ut + ½at² = 0 + ½ × 4 × 5² = 2 × 25 = 50 m.' },
+  h10: { ok:'✓ Distance: scalar. Displacement: vector. Speed: scalar. Velocity: vector.',
+         bad:'✗ Distance and speed are scalars (no direction). Displacement and velocity are vectors (have direction).' },
+
+  a1:  { ok:'✓ v² = 100 + 2×2×100 = 500. v = √500 = 22.4 m/s (1 d.p.).', bad:'✗ v² = u² + 2as = 10² + 2×2×100 = 100 + 400 = 500. v = √500 ≈ 22.4 m/s.' },
+  a2:  { ok:'✓ 0 = 900 + 2a × 75 → 150a = –900 → a = –6 m/s². Magnitude: 6 m/s².', bad:'✗ v² = u² + 2as → 0 = 30² + 2a(75) → –900 = 150a → a = –6 m/s². Deceleration = 6 m/s².' },
+  a3:  { ok:'✓ B is correct: v² = 0 + 2×10×20 = 400. v = √400 = 20 m/s. Note that both A and B show the same arithmetic but B correctly computes √400.',
+         bad:'✗ Correct: B. v² = u² + 2as = 0 + 2×10×20 = 400. v = √400 = 20 m/s. Option A says "v = 20" without taking the square root, which is coincidentally right here but wrong in general.' },
+  a4:  { ok:'✓ (i) v = 5 + 1.5×10 = 20 m/s. (ii) s = 5×10 + ½×1.5×100 = 50 + 75 = 125 m.',
+         bad:'✗ (i) v = u + at = 5 + 1.5×10 = 20 m/s. (ii) s = ut + ½at² = 5×10 + ½×1.5×10² = 50 + 75 = 125 m.' },
+  a5:  { ok:'✓ As speed increases, air resistance (drag) increases. When air resistance = weight, the resultant force = 0. No net force → no acceleration → constant (terminal) velocity.',
+         bad:'✗ Key points: (1) weight acts downward; (2) as speed increases, air resistance increases upward; (3) when they are equal, resultant force = 0, so acceleration = 0 and velocity is constant.' },
+  a6:  { ok:'✓ Distance = 100 + 40 = 140 m. Displacement = 100 – 40 = 60 m (from start, in original direction).',
+         bad:'✗ Distance = total path length = 100 + 40 = 140 m. Displacement = straight-line distance from start = 100 – 40 = 60 m.' },
+  a7:  { ok:'✓ a = (6 – 24) ÷ 6 = –18 ÷ 6 = –3 m/s². Magnitude: 3 m/s².',
+         bad:'✗ Correct: C — 3 m/s². a = (v – u) ÷ t = (6 – 24) ÷ 6 = –18 ÷ 6 = –3 m/s².' },
+  a8:  { ok:'✓ t₁ = 60 ÷ 20 = 3 s; t₂ = 60 ÷ 30 = 2 s. Total time = 5 s, total distance = 120 m. Average speed = 120 ÷ 5 = 24 m/s. (Not 25 m/s — the car spends more time at the slower speed.)',
+         bad:'✗ t₁ = 60÷20 = 3 s, t₂ = 60÷30 = 2 s. Total time = 5 s. Avg speed = 120 ÷ 5 = 24 m/s. The arithmetic mean of speeds only works if equal times are spent at each speed.' },
+  a9:  { ok:'✓ Gradient → acceleration. Area → distance. A curve indicates non-uniform (changing) acceleration.',
+         bad:'✗ Gradient of v–t graph = acceleration. Area under v–t graph = distance. A curved line = non-uniform (changing) acceleration.' },
+
+  s1:  { ok:'✓ (i) v = 0 + 2.5×8 = 20 m/s. (ii) Section 1 (accel): s₁ = ½×2.5×64 = 80 m. Section 2 (const): s₂ = 20×12 = 240 m. Section 3 (decel): s₃ = (20×5)÷2 = 50 m using avg. Wait — use v=0 in section 3: s₃ = s=ut+½at² where a=(0–20)/5=–4m/s²: s=20×5+½(–4)(25)=100–50=50 m. Total = 80+240+50 = 370 m. (Accept 370 m)',
+         bad:'✗ (i) v = u+at = 0 + 2.5×8 = 20 m/s. (ii) s₁ = ½×2.5×8² = 80 m. s₂ = 20×12 = 240 m. s₃ = 20×5 ÷ 2 = 50 m (triangle). Total = 370 m.' },
+  s2:  { ok:'✓ (i) At max height v=0: t = (v–u)/a = (0–15)÷(–10) = 1.5 s. (ii) s = v²–u²)÷2a = (0–225)÷(–20) = 11.25 m. (iii) By symmetry, speed on return = 15 m/s.',
+         bad:'✗ (i) t = (0–15) ÷ (–10) = 1.5 s. (ii) v²=u²+2as → 0=225–20s → s=11.25 m. (iii) Energy conserved: returns at 15 m/s.' },
+  s3:  { ok:'✓ (i) Thinking: 20 × 0.7 = 14 m. (ii) Braking: v²=u²+2as → 0=400–16s → s=25 m. (iii) Total = 14+25 = 39 m.',
+         bad:'✗ (i) Thinking distance = speed × reaction time = 20 × 0.7 = 14 m. (ii) v²=u²+2as: 0=400+2(–8)s → s=25 m. (iii) Total = 14+25 = 39 m.' },
+  s4:  { ok:'✓ Correct. From v²=u²+2as (braking from speed u to rest): 0 = u² – 2as → s = u²÷(2a). If speed doubles to 2u: s = (2u)²÷(2a) = 4u²÷(2a). The braking distance QUADRUPLES, not doubles. The claim is incorrect.',
+         bad:'✗ From 0 = u² + 2as: s = u²÷(2a). Double speed → s = (2u)²÷(2a) = 4u²÷(2a) = 4s. Braking distance quadruples (×4), not doubles. The claim is wrong — braking distance is proportional to v².' },
+  s5:  { ok:'✓ Good response. Key points: measure initial and final velocity (e.g. with two light gates or a ticker-tape timer), measure the time between them, then a = Δv ÷ t. Repeat and average.',
+         bad:'✗ Method: use two light gates (or ticker tape) to find initial and final velocity; measure time between them; calculate a = Δv ÷ t. Use a ruler to measure distance if calculating with s = ut + ½at². Repeat for reliability.' },
+  s6:  { ok:'✓ A concave-upward curve means the gradient is getting steeper — the acceleration is increasing.',
+         bad:'✗ Correct: D. A curve bending away from the time axis means the gradient is getting steeper, so acceleration is increasing (non-uniform, increasing acceleration).' }
+};
+
+// ── TIER Q → TIER NUMBER MAP ───────────────────
+function getTier(qId) {
+  if (qId.startsWith('f')) return 1;
+  if (qId.startsWith('h')) return 2;
+  if (qId.startsWith('a')) return 3;
+  if (qId.startsWith('s')) return 4;
+  return 0;
+}
+
+// ── UPDATE LIVE SCORE ──────────────────────────
+function updateLiveScore() {
+  const done = Object.keys(answered).length;
+  document.getElementById('live-score').textContent = done + ' / ' + TOTAL_Q + ' answered';
+  updateTierBars();
+}
+
+function updateTierBars() {
+  for (let t = 1; t <= 4; t++) {
+    const ids = TIERS[t].ids;
+    let earned = 0;
+    ids.forEach(id => { if (answered[id]) earned += answered[id].marks; });
+    const max = TIERS[t].max;
+    const pct = max > 0 ? Math.round(earned / max * 100) : 0;
+    const el = document.getElementById('tp' + t + '-score');
+    const bar = document.getElementById('tp' + t + '-bar');
+    if (el) el.textContent = earned + '/' + max;
+    if (bar) bar.style.width = pct + '%';
+  }
+}
+
+// ── SHORT ANSWER ────────────────────────────────
+function checkShort(qId, keywords) {
+  const input = document.getElementById(qId + '-input');
+  const fb    = document.getElementById(qId + '-fb');
+  const card  = document.getElementById('card-' + qId);
+  if (answered[qId]) return;
+  const val = input.value.toLowerCase().trim();
+  const correct = keywords.some(kw => val.includes(kw.toLowerCase()));
+  input.disabled = true;
+  answered[qId] = { marks: correct ? 1 : 0 };
+  updateLiveScore();
+  markCard(card, correct);
+  showFeedback(fb, correct, FB[qId].ok, FB[qId].bad);
+  disableCheck(qId);
+}
+
+// ── MCQ ────────────────────────────────────────
+function checkMCQ(qId, chosen, correct) {
+  if (answered[qId]) return;
+  const opts = document.querySelectorAll('#opts-' + qId + ' button');
+  opts.forEach((b, i) => {
+    b.disabled = true;
+    if (i === correct) b.classList.add('correct');
+    else if (i === chosen) b.classList.add('wrong');
+  });
+  const isCorrect = chosen === correct;
+  const card = document.getElementById('card-' + qId);
+  answered[qId] = { marks: isCorrect ? 1 : 0 };
+  updateLiveScore();
+  markCard(card, isCorrect);
+  const fb = document.getElementById(qId + '-fb');
+  showFeedback(fb, isCorrect, FB[qId].ok, FB[qId].bad);
+}
+
+// ── FILL BLANK ─────────────────────────────────
+function checkFill(qId, answers) {
+  if (answered[qId]) return;
+  let correct = 0;
+  answers.forEach((ans, i) => {
+    const letter = String.fromCharCode(97 + i);
+    const el = document.getElementById('blank-' + qId + letter);
+    if (!el) return;
+    const val = el.value.trim().toLowerCase();
+    const isC = val === ans.toLowerCase() || isNearNumber(val, ans);
+    el.disabled = true;
+    el.classList.add(isC ? 'correct' : 'wrong');
+    if (isC) correct++;
+  });
+  const allCorrect = correct === answers.length;
+  const card = document.getElementById('card-' + qId);
+  answered[qId] = { marks: correct };
+  updateLiveScore();
+  markCard(card, allCorrect);
+  const fb = document.getElementById(qId + '-fb');
+  showFeedback(fb, allCorrect, FB[qId].ok, FB[qId].bad);
+  disableCheck(qId);
+}
+
+// ── SINGLE CALC ────────────────────────────────
+function checkCalc(qId, expected, tolerance) {
+  const input = document.getElementById(qId + '-input');
+  const fb    = document.getElementById(qId + '-fb');
+  const card  = document.getElementById('card-' + qId);
+  if (answered[qId]) return;
+  const text = input.value;
+  const nums = text.match(/-?\d+\.?\d*/g);
+  let correct = false;
+  if (nums) correct = nums.some(n => Math.abs(parseFloat(n) - expected) <= tolerance);
+  input.disabled = true;
+  answered[qId] = { marks: correct ? 2 : 0 };
+  updateLiveScore();
+  markCard(card, correct);
+  showFeedback(fb, correct, FB[qId].ok, FB[qId].bad);
+  disableCheck(qId);
+}
+
+// ── MULTI-ANSWER CALC (for multi-part questions) ──
+function checkCalcMulti(qId, expecteds, tolerances) {
+  const input = document.getElementById(qId + '-input');
+  const fb    = document.getElementById(qId + '-fb');
+  const card  = document.getElementById('card-' + qId);
+  if (answered[qId]) return;
+  const text = input.value;
+  const nums = (text.match(/-?\d+\.?\d*/g) || []).map(parseFloat);
+  let found = 0;
+  expecteds.forEach((exp, i) => {
+    const tol = tolerances[i];
+    if (nums.some(n => Math.abs(n - exp) <= tol)) found++;
+  });
+  const allFound = found === expecteds.length;
+  input.disabled = true;
+  answered[qId] = { marks: allFound ? 2 : (found > 0 ? 1 : 0) };
+  updateLiveScore();
+  markCard(card, allFound);
+  showFeedback(fb, allFound, FB[qId].ok, FB[qId].bad);
+  disableCheck(qId);
+}
+
+// ── HELPERS ────────────────────────────────────
+function isNearNumber(val, expected) {
+  const n = parseFloat(val), e = parseFloat(expected);
+  return !isNaN(n) && !isNaN(e) && Math.abs(n - e) <= 1;
+}
+
+function markCard(card, correct) {
+  card.classList.remove('answered-correct','answered-wrong');
+  card.classList.add(correct ? 'answered-correct' : 'answered-wrong');
+}
+
+function showFeedback(el, correct, okMsg, badMsg) {
+  el.className = 'feedback show' + (correct ? '' : ' wrong');
+  el.innerHTML = correct ? okMsg : badMsg;
+}
+
+function disableCheck(qId) {
+  const btn = document.querySelector('#card-' + qId + ' .check-btn');
+  if (btn) btn.disabled = true;
+}
+
+// ── RESULTS ────────────────────────────────────
+function showResults() {
+  let totalMarks = 0;
+  Object.values(answered).forEach(v => totalMarks += v.marks);
+  const pct = Math.round(totalMarks / MAX_MARKS * 100);
+
+  document.getElementById('res-score').textContent = totalMarks;
+  document.getElementById('res-max').textContent = MAX_MARKS + ' marks';
+  document.getElementById('rag-green').style.width = pct + '%';
+  document.getElementById('rag-red').style.width   = (100 - pct) + '%';
+
+  // Tier breakdown
+  let tierBreak = '';
+  const names = ['Foundation','Higher C/C*','Higher B/A','A* Challenge'];
+  for (let t = 1; t <= 4; t++) {
+    const ids = TIERS[t].ids;
+    let earned = 0;
+    ids.forEach(id => { if (answered[id]) earned += answered[id].marks; });
+    tierBreak += `${names[t-1]}: ${earned}/${TIERS[t].max}   `;
+  }
+
+  let msg = '';
+  if (pct >= 85)      msg = '🚀 Outstanding! Confident across all tiers — you\'re working at A* level.';
+  else if (pct >= 70) msg = '⭐ Excellent — strong across Foundation and Higher. Focus on the A* multi-step questions.';
+  else if (pct >= 55) msg = '👍 Good work. Solid Foundation and Higher C/C*. Practise the v² = u² + 2as questions.';
+  else if (pct >= 40) msg = '📐 You\'re getting there. Revisit the formula sheet and practise substituting values carefully.';
+  else                msg = '📖 Keep going. Start by mastering the definitions and basic calculations, then build up.';
+
+  document.getElementById('res-msg').innerHTML = msg + '<br><br><small style="color:var(--muted)">' + tierBreak.trim() + '</small>';
+  document.getElementById('results-panel').style.display = 'block';
+  document.getElementById('results-panel').scrollIntoView({ behavior:'smooth' });
+}
+
+// ── RESET ──────────────────────────────────────
+function resetAll() {
+  answered = {};
+  updateLiveScore();
+  document.getElementById('results-panel').style.display = 'none';
+  document.querySelectorAll('.answer-input').forEach(el => { el.value = ''; el.disabled = false; });
+  document.querySelectorAll('.blank').forEach(el => { el.value = ''; el.disabled = false; el.className = 'blank'; });
+  document.querySelectorAll('.option-btn').forEach(el => { el.disabled = false; el.className = 'option-btn'; });
+  document.querySelectorAll('.check-btn').forEach(el => el.disabled = false);
+  document.querySelectorAll('.feedback').forEach(el => { el.className = 'feedback'; el.innerHTML = ''; });
+  document.querySelectorAll('.card').forEach(el => el.classList.remove('answered-correct','answered-wrong'));
+  for (let t=1;t<=4;t++) {
+    const s = document.getElementById('tp'+t+'-score');
+    const b = document.getElementById('tp'+t+'-bar');
+    if(s) s.textContent='—';
+    if(b) b.style.width='0%';
+  }
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+</script>
+</body>
+</html>
